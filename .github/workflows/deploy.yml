@@ -17,11 +17,9 @@ jobs:
       - name: Validate deployment secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          SETUP_TOKEN: ${{ secrets.SETUP_TOKEN }}
           CF_IMAGES_TOKEN: ${{ secrets.CF_IMAGES_TOKEN }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing CLOUDFLARE_API_TOKEN" && exit 1)
-          test -n "$SETUP_TOKEN" || (echo "Missing SETUP_TOKEN" && exit 1)
           test -n "$CF_IMAGES_TOKEN" || (echo "Missing CF_IMAGES_TOKEN" && exit 1)
       - name: Apply D1 migrations
         env:
@@ -33,7 +31,6 @@ jobs:
           SETUP_TOKEN: ${{ secrets.SETUP_TOKEN }}
           CF_IMAGES_TOKEN: ${{ secrets.CF_IMAGES_TOKEN }}
         run: |
-          printf '%s' "$SETUP_TOKEN" | npx wrangler secret put SETUP_TOKEN
           printf '%s' "$CF_IMAGES_TOKEN" | npx wrangler secret put CF_IMAGES_TOKEN
       - name: Deploy
         env:
