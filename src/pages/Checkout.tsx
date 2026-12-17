@@ -20,8 +20,30 @@ export default function Checkout() {
       const r = await api<{ order_number: string; total: number }>("/api/public/orders", { method: "POST", body: {
         name: f.name, phone: f.phone, phone2: f.phone2, address: f.address, area: f.area, notes: f.notes, payment_method: f.payment,
         zone_id: zones.length ? f.zone : null, items: cart.items } });
+      const lines = data?.lines ?? [];
+      const currency = config!.settings.currency || "ج.م";
+      const whatsapp = String(config!.settings.whatsapp || "201124682277").replace(/\\D/g, "");
+      const message = [
+        "طلب جديد من موقع الصالح للتجارة",
+        "",
+        "رقم الطلب: " + r.order_number,
+        "اسم العميل: " + f.name,
+        "رقم الهاتف: " + f.phone,
+        f.phone2 ? "رقم إضافي: " + f.phone2 : "",
+        "المنطقة: " + (zones.find((z) => z.id === f.zone)?.name || f.area),
+        "العنوان: " + f.address,
+        f.notes ? "ملاحظات: " + f.notes : "",
+        "",
+        "المنتجات:",
+        ...lines.map((l) => "- " + l.name + " × " + l.qty + " = " + money(l.line_total) + " " + currency),
+        "",
+        "المجموع الفرعي: " + money(data?.subtotal ?? r.subtotal) + " " + currency,
+        "التوصيل: " + money(data?.delivery_fee ?? r.delivery_fee) + " " + currency,
+        "الإجمالي: " + money(r.total) + " " + currency,
+        "طريقة الدفع: " + (methods.find((m) => m.code === f.payment)?.name || f.payment)
+      ].filter(Boolean).join("\\n");
       cart.clear();
-      nav(`/order-done?number=${r.order_number}&total=${r.total}`, { replace: true });
+      nav(`/order-done?number=${encodeURIComponent(r.order_number)}`, { replace: true, state: { whatsapp, message } });
     } catch (e: any) { setErr(e.message); window.scrollTo({ top: 0, behavior: "smooth" }); } finally { setBusy(false); }
   };
   return (
