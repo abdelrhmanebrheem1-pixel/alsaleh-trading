@@ -8,7 +8,7 @@ const jsonError=(c:any,status:number,error:string)=>c.json({error},status);
 const now=()=>new Date().toISOString();
 const hash=async(s:string)=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const random=()=>{const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
-async function passwordHash(password:string,salt=random()){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:210000,hash:"SHA-256"},key,256);return salt+"."+btoa(String.fromCharCode(...new Uint8Array(bits)))}
+async function passwordHash(password:string,salt=random()){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},key,256);return salt+"."+btoa(String.fromCharCode(...new Uint8Array(bits)))}
 async function passwordOK(password:string,stored:string){const [salt]=stored.split(".");return (await passwordHash(password,salt))===stored}
 const cookie=(token:string,maxAge:number)=>`als_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 const parseCookies=(s:string)=>Object.fromEntries(s.split(";").map(x=>x.trim().split(/=(.*)/s).slice(0,2)).filter(x=>x.length===2));
