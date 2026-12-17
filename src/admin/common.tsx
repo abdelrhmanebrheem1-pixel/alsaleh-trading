@@ -6,9 +6,34 @@ import { Icon } from "../lib/Icon";
 /** Image field: upload / preview / replace / delete. Stores only the URL. */
 export function ImageField({ value, onChange, label, hint }: { value: string | null; onChange: (u: string | null) => void; label: string; hint?: string }) {
   const ref = useRef<HTMLInputElement>(null); const toast = useToast(); const [busy, setBusy] = useState(false);
+  const compactImage = async (file: File): Promise<File> => {
+    if (file.size <= 1_250_000 || file.type === "image/gif") return file;
+    const bitmap = await createImageBitmap(file);
+    let scale = Math.min(1, 1800 / bitmap.width, 1400 / bitmap.height);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("تعذر تجهيز الصورة على الجهاز");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", 0.78 - attempt * 0.08));
+      if (blob && blob.size <= 1_250_000) {
+        bitmap.close();
+        return new File([blob], file.name.replace(/\.[^.]+$/, ".webp"), { type: "image/webp" });
+      }
+      scale *= 0.78;
+    }
+    bitmap.close();
+    throw new Error("حجم الصورة كبير جدًا. اختار صورة أصغر.");
+  };
   const pick = async (f?: File) => {
-    if (!f) return; if (f.size > 10 * 1024 * 1024) { toast("حجم الصورة أكبر من 10 ميجابايت"); if (ref.current) ref.current.value = ""; return; } setBusy(true);
-    try { onChange(await uploadImage(f)); toast("تم رفع الصورة"); } catch (e: any) { toast(e.message); } finally { setBusy(false); if (ref.current) ref.current.value = ""; }
+    if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { toast("حجم الصورة أكبر من 10 ميجابايت"); if (ref.current) ref.current.value = ""; return; }
+    setBusy(true);
+    try { const ready = await compactImage(f); onChange(await uploadImage(ready)); toast("تم رفع الصورة وحفظها"); }
+    catch (e: any) { toast(e.message || "تعذر رفع الصورة"); }
+    finally { setBusy(false); if (ref.current) ref.current.value = ""; }
   };
   return (
     <div className="field uploader">
