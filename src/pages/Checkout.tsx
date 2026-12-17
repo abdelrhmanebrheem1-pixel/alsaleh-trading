@@ -17,7 +17,7 @@ export default function Checkout() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
-      const r = await api<{ order_number: string; total: number }>("/api/public/orders", { method: "POST", body: {
+      const r = await api<{ order_number: string; total: number; subtotal: number; delivery_fee: number }>("/api/public/orders", { method: "POST", body: {
         name: f.name, phone: f.phone, phone2: f.phone2, address: f.address, area: f.area, notes: f.notes, payment_method: f.payment,
         zone_id: zones.length ? f.zone : null, items: cart.items } });
       const lines = data?.lines ?? [];
