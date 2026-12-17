@@ -17,7 +17,7 @@ jobs:
       - run: npm run build
       - name: Prepare local D1 and Worker test environment
         run: |
-          printf "SETUP_TOKEN=test-setup-token-123456\\nIMAGE_PROVIDER=dev\\n" > .dev.vars
+          printf "ADMIN_PASSWORD=StrongPassw0rd!\\nIMAGE_PROVIDER=dev\\n" > .dev.vars
           npm run db:migrate:local
           npm run dev:api > /tmp/alsaleh-worker.log 2>&1 &
           for i in $(seq 1 40); do
@@ -28,5 +28,5 @@ jobs:
           exit 1
       - name: Run API integration tests
         env:
-          SETUP_TOKEN: test-setup-token-123456
+          ADMIN_PASSWORD: StrongPassw0rd!
         run: npm run test:api
