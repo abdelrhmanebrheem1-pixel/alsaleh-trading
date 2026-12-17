@@ -28,14 +28,14 @@ npm run dev
 2. تم تسجيل ملفّي الترحيل الحاليين في سجل D1 بعد تجهيز الجداول الأساسية؛ لا تنشئ قاعدة ثانية ولا تغيّر المعرّف.
 3. قبل أي ترحيل جديد، أضف ملف SQL جديداً داخل `migrations/` ولا تعدّل الترحيلات المطبقة.
 4. أضف السر `SETUP_TOKEN` عبر `npx wrangler secret put SETUP_TOKEN`.
-5. لإتاحة رفع الصور الفعلي، أضف `CF_ACCOUNT_ID` و`CF_IMAGES_TOKEN` كأسرار، واضبط `IMAGE_PROVIDER=cloudflare-images`.
+5. لإتاحة رفع الصور الفعلي، معرّف الحساب `CF_ACCOUNT_ID` مضبوط بالفعل في `wrangler.jsonc`، وأضف `CF_IMAGES_TOKEN` كسر في Worker مع `IMAGE_PROVIDER=cloudflare-images`.
 6. نفّذ `npm run deploy`.
 7. افتح `/admin` وأنشئ المدير الأول باستخدام رمز الإعداد، ثم احفظ بيانات المتجر وارفع الشعار وصورة الواجهة من لوحة التحكم.
 
 ## متغيرات وأسرار
 - `SETUP_TOKEN`: مطلوب لإنشاء أول مدير.
-- `CF_ACCOUNT_ID`: معرّف حساب Cloudflare Images.
-- `CF_IMAGES_TOKEN`: صلاحية Cloudflare Images اللازمة للرفع والحذف.
+- `CF_ACCOUNT_ID`: معرّف حساب Mafia مضبوط في `wrangler.jsonc`.
+- `CF_IMAGES_TOKEN`: رمز Cloudflare Images المطلوب لرفع الصور.
 - `IMAGE_PROVIDER`: `cloudflare-images` في الإنتاج، و`dev` للاختبار المحلي فقط.
 
 لا تضع الأسرار في ملفات الواجهة أو Git. ملف `.dev.vars` مستثنى من Git.
