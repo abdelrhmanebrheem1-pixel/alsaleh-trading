@@ -15,3 +15,18 @@ jobs:
       - run: npm install
       - run: npm run typecheck
       - run: npm run build
+      - name: Prepare local D1 and Worker test environment
+        run: |
+          printf "SETUP_TOKEN=test-setup-token-123456\\nIMAGE_PROVIDER=dev\\n" > .dev.vars
+          npm run db:migrate:local
+          npm run dev:api > /tmp/alsaleh-worker.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8787/api/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/alsaleh-worker.log
+          exit 1
+      - name: Run API integration tests
+        env:
+          SETUP_TOKEN: test-setup-token-123456
+        run: npm run test:api
