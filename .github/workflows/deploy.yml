@@ -28,7 +28,6 @@ jobs:
       - name: Set Worker secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          SETUP_TOKEN: ${{ secrets.SETUP_TOKEN }}
           CF_IMAGES_TOKEN: ${{ secrets.CF_IMAGES_TOKEN }}
         run: |
           printf '%s' "$CF_IMAGES_TOKEN" | npx wrangler secret put CF_IMAGES_TOKEN
