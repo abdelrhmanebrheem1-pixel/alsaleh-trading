@@ -4,7 +4,7 @@
 
 ## نتائج CI
 
-على GitHub Actions، في commit `d4a8fd72868a3e9e86ab1aee0e50050bcec827e2`:
+على GitHub Actions، في commit `51edfbe4c58985b8bd1630e3f117a54b7f251ade`:
 
 | الفحص | النتيجة |
 |---|---|
@@ -25,7 +25,7 @@
 
 ## ما لم يتم بعد
 
-- لم يتم نشر Worker أو الموقع على نطاق إنتاجي.
+- لم يتم نشر Worker أو الموقع على نطاق إنتاجي. تم تجهيز سير نشر يدوي في GitHub Actions، وينتظر إضافة أسرار الحساب.
 - يلزم إضافة سر `SETUP_TOKEN` إلى Worker.
 - يلزم إضافة سر `CF_IMAGES_TOKEN` لرفع الصور إلى Cloudflare Images؛ معرّف حساب Images مضبوط بالفعل في `wrangler.jsonc`.
 - لم يتم اختبار النطاق النهائي أو أجهزة iOS وAndroid فعلياً.
