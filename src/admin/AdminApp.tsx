@@ -23,13 +23,10 @@ const NAV: [string, string, string][] = [
 
 function Login({ onDone }: { onDone: () => void }) {
   const { config } = useConfig();
-  const [st, setSt] = useState<{ needsSetup: boolean; setupEnabled: boolean } | null>(null);
-  const [f, setF] = useState({ username: "", password: "", token: "" }); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
-  useEffect(() => { api("/api/admin/setup-status").then(setSt).catch((e) => setErr(e.message)); }, []);
+  const [f, setF] = useState({ username: "Saleh", password: "" }); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
-      if (st?.needsSetup) await api("/api/admin/setup", { method: "POST", body: f });
       await api("/api/admin/login", { method: "POST", body: { username: f.username, password: f.password } });
       onDone();
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
@@ -38,12 +35,10 @@ function Login({ onDone }: { onDone: () => void }) {
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
         <Logo size={60} /><h1>لوحة تحكم {config?.settings.store_name_ar ?? "الصالح للتجارة"}</h1><div className="sub">{config?.settings.store_name_en}</div>
-        {st?.needsSetup && <div className="notice" style={{ marginBottom: 14 }}>{st.setupEnabled ? "إعداد أول: أنشئ حساب المدير باستخدام رمز الإعداد (SETUP_TOKEN)." : "لم يتم تعيين SETUP_TOKEN على الخادم. اضبطه ثم أعد المحاولة (راجع README)."}</div>}
         {err && <div className="err" role="alert">{err}</div>}
         <div className="field"><label htmlFor="u">اسم المستخدم</label><input id="u" dir="ltr" style={{ textAlign: "end" }} required autoComplete="username" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></div>
-        <div className="field"><label htmlFor="pw">كلمة المرور</label><input id="pw" type="password" dir="ltr" style={{ textAlign: "end" }} required autoComplete={st?.needsSetup ? "new-password" : "current-password"} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
-        {st?.needsSetup && <div className="field"><label htmlFor="tk">رمز الإعداد</label><input id="tk" type="password" dir="ltr" required value={f.token} onChange={(e) => setF({ ...f, token: e.target.value })} /></div>}
-        <button className="btn btn-gold btn-block" disabled={busy}>{busy ? "جارٍ الدخول..." : st?.needsSetup ? "إنشاء الحساب والدخول" : "تسجيل الدخول"}</button>
+        <div className="field"><label htmlFor="pw">كلمة المرور</label><input id="pw" type="password" dir="ltr" style={{ textAlign: "end" }} required autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+        <button className="btn btn-gold btn-block" disabled={busy}>{busy ? "جارٍ الدخول..." : "تسجيل الدخول"}</button>
       </form>
     </div>
   );
