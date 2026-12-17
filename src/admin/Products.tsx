@@ -7,7 +7,7 @@ import { Check, Field, ImageField, confirmDelete, Pager2 } from "./common";
 
 type Unit = { id:number; name:string };
 type Category = { id:number; name:string };
-type ProductForm = Partial<Product> & { images:string[]; name_ar:string; name_en:string; description:string; price:number; sale_price:number|null; stock:number; active:boolean; featured:boolean; best_seller:boolean };
+type ProductForm = { id?:number; images:string[]; name_ar:string; name_en:string; description:string; category_id:number|null; unit_id:number|null; price:number|string; sale_price:number|null|string; stock:number|string; active:boolean; featured:boolean; best_seller:boolean };
 const blank = ():ProductForm => ({name_ar:"",name_en:"",description:"",category_id:null,unit_id:null,price:0,sale_price:null,stock:0,active:true,featured:false,best_seller:false,images:[]});
 export default function ProductsPage(){
  const toast=useToast(); const [items,setItems]=useState<Product[]|null>(null); const [cats,setCats]=useState<Category[]>([]); const [units,setUnits]=useState<Unit[]>([]);
