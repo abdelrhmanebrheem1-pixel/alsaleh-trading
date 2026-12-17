@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import { cors } from "hono/cors";
 import { z } from "zod";
 
 type Env = { DB:D1Database; ASSETS:Fetcher; SETUP_TOKEN:string; IMAGE_PROVIDER?:string; CF_ACCOUNT_ID?:string; CF_IMAGES_TOKEN?:string };
