@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "alsaleh-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "e82580ca-f5d7-4075-ac04-18791a5a9e71",
       "migrations_dir": "migrations"
     }
   ],
