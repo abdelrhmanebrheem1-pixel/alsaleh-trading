@@ -69,6 +69,10 @@ app.get("/api/public/orders/track",async c=>{const n=c.req.query("number")||"",p
 
 app.post("/api/admin/zones",async c=>{const b=await c.req.json();if(!b.name?.trim()||num(b.fee,-1)<0)return jsonError(c,400,"اسم المنطقة والرسوم مطلوبة");const r=await c.env.DB.prepare("INSERT INTO delivery_zones(name,fee,active,sort_order) VALUES(?,?,?,?)").bind(b.name.trim(),num(b.fee),active(b.active),Date.now()).run();return c.json({id:r.meta.last_row_id},201)});
 app.get("/api/admin/zones",async c=>c.json({items:(await c.env.DB.prepare("SELECT * FROM delivery_zones ORDER BY sort_order").all()).results}));
+
+app.put("/api/admin/zones/:id",async c=>{const b=await c.req.json();if(!b.name?.trim()||num(b.fee,-1)<0)return jsonError(c,400,"بيانات المنطقة غير صالحة");await c.env.DB.prepare("UPDATE delivery_zones SET name=?,fee=?,active=? WHERE id=?").bind(b.name.trim(),num(b.fee),active(b.active),num(c.req.param("id"))).run();return c.json({ok:true})});
+app.delete("/api/admin/zones/:id",async c=>{await c.env.DB.prepare("DELETE FROM delivery_zones WHERE id=?").bind(num(c.req.param("id"))).run();return c.json({ok:true})});
+app.get("/api/admin/payment-methods",async c=>c.json({items:(await c.env.DB.prepare("SELECT * FROM payment_methods ORDER BY sort_order").all()).results}));
 app.put("/api/admin/payment-methods/:id",async c=>{const id=num(c.req.param("id")),b=await c.req.json();const old=await c.env.DB.prepare("SELECT active FROM payment_methods WHERE id=?").bind(id).first<any>();if(!old)return jsonError(c,404,"طريقة الدفع غير موجودة");if(old.active&&b.active===false){const n=await c.env.DB.prepare("SELECT COUNT(*) n FROM payment_methods WHERE active=1").first<any>();if(num(n?.n)<=1)return jsonError(c,400,"يجب إبقاء طريقة دفع واحدة نشطة على الأقل")}await c.env.DB.prepare("UPDATE payment_methods SET name=?,instructions=?,active=? WHERE id=?").bind(b.name,b.instructions||"",active(b.active),id).run();return c.json({ok:true})});
 
 app.notFound(c=>jsonError(c,404,"المسار غير موجود"));
