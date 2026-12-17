@@ -32,7 +32,7 @@ const PNG = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAA
 let r = await api("GET", `${A}/products`, undefined, { auth: false });
 ok("admin API rejects anonymous requests (401)", r.status === 401, r.status);
 r = await api("GET", `${A}/setup-status`, undefined, { auth: false });
-ok("setup-status reports needsSetup on fresh DB", r.data?.needsSetup === true, JSON.stringify(r.data));
+ok("setup-status reports initialized admin when ADMIN_PASSWORD is configured", r.data?.needsSetup === false, JSON.stringify(r.data));
 // Initial admin is bootstrapped from the ADMIN_PASSWORD secret as Saleh.
 r = await api("GET", `${A}/setup-status`, undefined, { auth: false });
 ok("setup-status bootstraps Saleh from ADMIN_PASSWORD", r.data?.needsSetup === false, JSON.stringify(r.data));
