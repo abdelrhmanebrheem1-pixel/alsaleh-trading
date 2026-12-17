@@ -7,7 +7,7 @@ import { Icon } from "../lib/Icon";
 export function ImageField({ value, onChange, label, hint }: { value: string | null; onChange: (u: string | null) => void; label: string; hint?: string }) {
   const ref = useRef<HTMLInputElement>(null); const toast = useToast(); const [busy, setBusy] = useState(false);
   const pick = async (f?: File) => {
-    if (!f) return; setBusy(true);
+    if (!f) return; if (f.size > 10 * 1024 * 1024) { toast("حجم الصورة أكبر من 10 ميجابايت"); if (ref.current) ref.current.value = ""; return; } setBusy(true);
     try { onChange(await uploadImage(f)); toast("تم رفع الصورة"); } catch (e: any) { toast(e.message); } finally { setBusy(false); if (ref.current) ref.current.value = ""; }
   };
   return (
