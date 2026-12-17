@@ -20,7 +20,8 @@
   ],
   "vars": {
     // "cloudflare-images" in production. "dev" only for local testing (see README).
-    "IMAGE_PROVIDER": "cloudflare-images"
+    "IMAGE_PROVIDER": "cloudflare-images",
+    "CF_ACCOUNT_ID": "c83f3e09d757e8c779064968d21e4c92"
   },
   "observability": { "enabled": true }
 }
