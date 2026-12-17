@@ -29,13 +29,14 @@ npm run dev
 3. قبل أي ترحيل جديد، أضف ملف SQL جديداً داخل `migrations/` ولا تعدّل الترحيلات المطبقة.
 4. أضف السر `SETUP_TOKEN` عبر `npx wrangler secret put SETUP_TOKEN`.
 5. لإتاحة رفع الصور الفعلي، معرّف الحساب `CF_ACCOUNT_ID` مضبوط بالفعل في `wrangler.jsonc`، وأضف `CF_IMAGES_TOKEN` كسر في Worker مع `IMAGE_PROVIDER=cloudflare-images`.
-6. نفّذ `npm run deploy`.
-7. افتح `/admin` وأنشئ المدير الأول باستخدام رمز الإعداد، ثم احفظ بيانات المتجر وارفع الشعار وصورة الواجهة من لوحة التحكم.
+6. للنشر من GitHub، أضف في Settings → Secrets and variables → Actions ثلاثة أسرار: `CLOUDFLARE_API_TOKEN` (صلاحيات Account Workers Scripts:Edit وD1:Edit وCloudflare Images:Edit)، و`SETUP_TOKEN` (رمز طويل عشوائي لا تشاركه)، و`CF_IMAGES_TOKEN` (رمز Cloudflare Images للرفع).
+7. افتح Actions → Deploy ALSALEH TRADING → Run workflow. سير العمل يطبّق migrations ويضيف أسرار Worker ثم ينشر.
+8. افتح عنوان Worker المنشور ثم `/admin` وأنشئ المدير الأول باستخدام `SETUP_TOKEN`، وبعدها احفظ بيانات المتجر وارفع الشعار وصورة الواجهة من لوحة التحكم.
 
 ## متغيرات وأسرار
 - `SETUP_TOKEN`: مطلوب لإنشاء أول مدير.
 - `CF_ACCOUNT_ID`: معرّف حساب Mafia مضبوط في `wrangler.jsonc`.
-- `CF_IMAGES_TOKEN`: رمز Cloudflare Images المطلوب لرفع الصور.
+- `CF_IMAGES_TOKEN`: رمز Cloudflare Images المطلوب لرفع الصور، ويُحفظ كسر في GitHub Actions ثم يُضاف إلى Worker أثناء النشر.
 - `IMAGE_PROVIDER`: `cloudflare-images` في الإنتاج، و`dev` للاختبار المحلي فقط.
 
 لا تضع الأسرار في ملفات الواجهة أو Git. ملف `.dev.vars` مستثنى من Git.
