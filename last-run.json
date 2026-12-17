@@ -1,0 +1,379 @@
+{
+  "date": "2026-12-16T23:30:32.882Z",
+  "pass": 93,
+  "fail": 0,
+  "results": [
+    {
+      "name": "admin API rejects anonymous requests (401)",
+      "ok": true
+    },
+    {
+      "name": "setup-status reports needsSetup on fresh DB",
+      "ok": true
+    },
+    {
+      "name": "setup rejects wrong setup token (403)",
+      "ok": true
+    },
+    {
+      "name": "setup rejects weak password (400)",
+      "ok": true
+    },
+    {
+      "name": "setup creates first admin (201)",
+      "ok": true
+    },
+    {
+      "name": "setup cannot be reused once an admin exists (409)",
+      "ok": true
+    },
+    {
+      "name": "login rejects wrong password (401)",
+      "ok": true
+    },
+    {
+      "name": "admin login succeeds and sets session cookie",
+      "ok": true
+    },
+    {
+      "name": "session cookie is HttpOnly + SameSite=Strict",
+      "ok": true
+    },
+    {
+      "name": "GET /me returns the logged-in admin",
+      "ok": true
+    },
+    {
+      "name": "mutating admin request without X-Requested-With is rejected (CSRF guard)",
+      "ok": true
+    },
+    {
+      "name": "security headers present on API responses",
+      "ok": true
+    },
+    {
+      "name": "forged session cookie is rejected",
+      "ok": true
+    },
+    {
+      "name": "add category",
+      "ok": true
+    },
+    {
+      "name": "edit category",
+      "ok": true
+    },
+    {
+      "name": "reorder categories persists order",
+      "ok": true
+    },
+    {
+      "name": "inactive category hidden from storefront, active ones shown",
+      "ok": true
+    },
+    {
+      "name": "default units seeded (configurable)",
+      "ok": true
+    },
+    {
+      "name": "admin can add a new unit",
+      "ok": true
+    },
+    {
+      "name": "duplicate unit rejected (409)",
+      "ok": true
+    },
+    {
+      "name": "image upload returns a URL (dev provider)",
+      "ok": true
+    },
+    {
+      "name": "SVG / non-image upload rejected",
+      "ok": true
+    },
+    {
+      "name": "upload requires admin session",
+      "ok": true
+    },
+    {
+      "name": "rejects discount price >= regular price",
+      "ok": true
+    },
+    {
+      "name": "rejects negative stock",
+      "ok": true
+    },
+    {
+      "name": "add product with images",
+      "ok": true
+    },
+    {
+      "name": "product images saved in order (first = main)",
+      "ok": true
+    },
+    {
+      "name": "edit product",
+      "ok": true
+    },
+    {
+      "name": "storefront shows edited name, discount price, unit and category",
+      "ok": true
+    },
+    {
+      "name": "inline stock update",
+      "ok": true
+    },
+    {
+      "name": "pagination: total counts ALL products (56)",
+      "ok": true
+    },
+    {
+      "name": "pagination: last page reachable with remaining products",
+      "ok": true
+    },
+    {
+      "name": "search matches English name across the whole DB",
+      "ok": true
+    },
+    {
+      "name": "search matches description",
+      "ok": true
+    },
+    {
+      "name": "LIKE wildcards in search are escaped (no match-all)",
+      "ok": true
+    },
+    {
+      "name": "filter by category",
+      "ok": true
+    },
+    {
+      "name": "sort by price descending",
+      "ok": true
+    },
+    {
+      "name": "admin product search",
+      "ok": true
+    },
+    {
+      "name": "inactive product is not visible on storefront (404)",
+      "ok": true
+    },
+    {
+      "name": "delete product",
+      "ok": true
+    },
+    {
+      "name": "deleted product is gone (404)",
+      "ok": true
+    },
+    {
+      "name": "create (expired) offer",
+      "ok": true
+    },
+    {
+      "name": "expired offer does NOT change the price",
+      "ok": true
+    },
+    {
+      "name": "active offer applies discounted price",
+      "ok": true
+    },
+    {
+      "name": "offers listing contains only discounted products",
+      "ok": true
+    },
+    {
+      "name": "admin offers report live / expired state",
+      "ok": true
+    },
+    {
+      "name": "deactivated offer stops applying",
+      "ok": true
+    },
+    {
+      "name": "delete offer",
+      "ok": true
+    },
+    {
+      "name": "save store settings",
+      "ok": true
+    },
+    {
+      "name": "settings validation rejects negative fee",
+      "ok": true
+    },
+    {
+      "name": "settings are served to storefront (digits normalised, logo set)",
+      "ok": true
+    },
+    {
+      "name": "add delivery zone",
+      "ok": true
+    },
+    {
+      "name": "cannot deactivate the last active payment method",
+      "ok": true
+    },
+    {
+      "name": "server computes cart totals (200 x2 + zone fee 20)",
+      "ok": true
+    },
+    {
+      "name": "free delivery above threshold (200 x10 >= 1000)",
+      "ok": true
+    },
+    {
+      "name": "minimum order enforced (99.5 < 100)",
+      "ok": true
+    },
+    {
+      "name": "checkout validates phone number",
+      "ok": true
+    },
+    {
+      "name": "checkout rejects unknown / inactive payment method",
+      "ok": true
+    },
+    {
+      "name": "checkout refuses quantity above stock (409)",
+      "ok": true
+    },
+    {
+      "name": "client-supplied price is ignored: charged the real server price (200 + 20 fee)",
+      "ok": true
+    },
+    {
+      "name": "order created with unique order number",
+      "ok": true
+    },
+    {
+      "name": "order total = server subtotal 600 + fee 20",
+      "ok": true
+    },
+    {
+      "name": "stock decremented by orders (50 -> 46 after 1+3 ordered)",
+      "ok": true
+    },
+    {
+      "name": "concurrent orders never oversell (stock never negative, <=2 orders)",
+      "ok": true
+    },
+    {
+      "name": "admin finds order by number",
+      "ok": true
+    },
+    {
+      "name": "admin finds order by phone (Arabic-digit input normalised)",
+      "ok": true
+    },
+    {
+      "name": "order detail: items, history, customer data",
+      "ok": true
+    },
+    {
+      "name": "update order status -> confirmed",
+      "ok": true
+    },
+    {
+      "name": "update order status -> preparing",
+      "ok": true
+    },
+    {
+      "name": "update order status -> out_for_delivery",
+      "ok": true
+    },
+    {
+      "name": "update order status -> completed",
+      "ok": true
+    },
+    {
+      "name": "status history records every change",
+      "ok": true
+    },
+    {
+      "name": "filter orders by status",
+      "ok": true
+    },
+    {
+      "name": "cancelling restores stock (+3)",
+      "ok": true
+    },
+    {
+      "name": "repeated / concurrent cancel never restores stock twice",
+      "ok": true
+    },
+    {
+      "name": "re-opening a cancelled order deducts stock again",
+      "ok": true
+    },
+    {
+      "name": "invalid status rejected",
+      "ok": true
+    },
+    {
+      "name": "customer can track order with number + phone",
+      "ok": true
+    },
+    {
+      "name": "tracking with wrong phone returns 404 (no data leak)",
+      "ok": true
+    },
+    {
+      "name": "create hero banner (desktop + mobile image)",
+      "ok": true
+    },
+    {
+      "name": "banner rejects javascript: links",
+      "ok": true
+    },
+    {
+      "name": "published hero appears on public homepage automatically",
+      "ok": true
+    },
+    {
+      "name": "hiding a banner removes it from the homepage",
+      "ok": true
+    },
+    {
+      "name": "delete banner",
+      "ok": true
+    },
+    {
+      "name": "customer record created from orders with order count",
+      "ok": true
+    },
+    {
+      "name": "stats are database-driven and consistent with orders",
+      "ok": true
+    },
+    {
+      "name": "stats: completed sales exclude cancelled/new orders",
+      "ok": true
+    },
+    {
+      "name": "add second admin",
+      "ok": true
+    },
+    {
+      "name": "cannot delete own account",
+      "ok": true
+    },
+    {
+      "name": "second admin can log in",
+      "ok": true
+    },
+    {
+      "name": "changing an admin's password invalidates that admin's sessions",
+      "ok": true
+    },
+    {
+      "name": "logout destroys the session",
+      "ok": true
+    },
+    {
+      "name": "login is rate limited after repeated failures (429)",
+      "ok": true
+    }
+  ]
+}

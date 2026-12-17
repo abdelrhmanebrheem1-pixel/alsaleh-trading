@@ -1,0 +1,20 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
+import './styles.css';
+import { ConfigProvider, CartProvider, ToastProvider } from './lib/store';
+import Layout from './components/Layout';
+import HomePage from './pages/Home';
+import ProductsPage from './pages/Products';
+import ProductPage from './pages/Product';
+import CartPage from './pages/Cart';
+import CheckoutPage from './pages/Checkout';
+import TrackPage from './pages/Track';
+import AdminApp from './admin/AdminApp';
+function App(){return <BrowserRouter><ConfigProvider><CartProvider><ToastProvider><Routes><Route path="/admin/*" element={<AdminApp/>}/><Route element={<Layout/>}><Route index element={<HomePage/>}/><Route path="products" element={<ProductsPage/>}/><Route path="products/:id" element={<ProductPage/>}/><Route path="cart" element={<CartPage/>}/><Route path="checkout" element={<CheckoutPage/>}/><Route path="track" element={<TrackPage/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Route></Routes></ToastProvider></CartProvider></ConfigProvider></BrowserRouter>}
+if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

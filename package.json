@@ -1,0 +1,36 @@
+{
+  "name": "alsaleh-trading",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "الصالح للتجارة | ALSALEH TRADING — Arabic RTL e-commerce on Cloudflare Workers + D1",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "wrangler dev --port 8787",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply alsaleh-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply alsaleh-db --remote",
+    "db:seed-demo:local": "wrangler d1 execute alsaleh-db --local --file=scripts/demo-seed.sql",
+    "deploy": "npm run build && wrangler deploy",
+    "test:api": "node tests/api.test.mjs",
+    "preflight": "node scripts/preflight.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^5.1.0",
+    "hono": "^4.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "wrangler": "^4.0.0"
+  }
+}
