@@ -22,7 +22,7 @@ export default function Checkout() {
         zone_id: zones.length ? f.zone : null, items: cart.items } });
       const lines = data?.lines ?? [];
       const currency = config!.settings.currency || "ج.م";
-      const whatsapp = String(config!.settings.whatsapp || "201124682277").replace(/\\D/g, "");
+      const whatsapp = "201124682277";
       const message = [
         "طلب جديد من موقع الصالح للتجارة",
         "",
