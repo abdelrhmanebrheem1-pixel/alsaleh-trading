@@ -1,9 +1,9 @@
 // End-to-end API tests. Run against a LOCAL worker with a FRESH local D1:
 //   npm run db:migrate:local && npm run dev:api   (in another terminal)
-//   SETUP_TOKEN=... node tests/api.test.mjs
+//   ADMIN_PASSWORD=... node tests/api.test.mjs
 // Uses only Node's built-in fetch. Prints PASS/FAIL per check and exits non-zero on failure.
 const BASE = process.env.BASE_URL ?? "http://localhost:8787";
-const SETUP_TOKEN = process.env.SETUP_TOKEN ?? "test-setup-token-123456";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "StrongPassw0rd!";
 let cookie = "";
 let pass = 0, fail = 0;
 const results = [];
@@ -33,21 +33,16 @@ let r = await api("GET", `${A}/products`, undefined, { auth: false });
 ok("admin API rejects anonymous requests (401)", r.status === 401, r.status);
 r = await api("GET", `${A}/setup-status`, undefined, { auth: false });
 ok("setup-status reports needsSetup on fresh DB", r.data?.needsSetup === true, JSON.stringify(r.data));
-r = await api("POST", `${A}/setup`, { token: "wrong-token", username: "owner", password: "StrongPassw0rd!" }, { auth: false });
-ok("setup rejects wrong setup token (403)", r.status === 403, r.status);
-r = await api("POST", `${A}/setup`, { token: SETUP_TOKEN, username: "owner", password: "short" }, { auth: false });
-ok("setup rejects weak password (400)", r.status === 400, r.status);
-r = await api("POST", `${A}/setup`, { token: SETUP_TOKEN, username: "owner", password: "StrongPassw0rd!" }, { auth: false });
-ok("setup creates first admin (201)", r.status === 201, r.status);
-r = await api("POST", `${A}/setup`, { token: SETUP_TOKEN, username: "second", password: "StrongPassw0rd!" }, { auth: false });
-ok("setup cannot be reused once an admin exists (409)", r.status === 409, r.status);
-r = await api("POST", `${A}/login`, { username: "owner", password: "wrong-password" }, { auth: false });
+// Initial admin is bootstrapped from the ADMIN_PASSWORD secret as Saleh.
+r = await api("GET", `${A}/setup-status`, undefined, { auth: false });
+ok("setup-status bootstraps Saleh from ADMIN_PASSWORD", r.data?.needsSetup === false, JSON.stringify(r.data));
+r = await api("POST", `${A}/login`, { username: "Saleh", password: "wrong-password" }, { auth: false });
 ok("login rejects wrong password (401)", r.status === 401, r.status);
-r = await api("POST", `${A}/login`, { username: "owner", password: "StrongPassw0rd!" }, { auth: false });
+r = await api("POST", `${A}/login`, { username: "Saleh", password: ADMIN_PASSWORD }, { auth: false });
 ok("admin login succeeds and sets session cookie", r.status === 200 && cookie.startsWith("als_session="), r.status);
 ok("session cookie is HttpOnly + SameSite=Strict", /HttpOnly/i.test(r.res.headers.get("set-cookie")) && /SameSite=Strict/i.test(r.res.headers.get("set-cookie")));
 r = await api("GET", `${A}/me`);
-ok("GET /me returns the logged-in admin", r.data?.username === "owner", JSON.stringify(r.data));
+ok("GET /me returns the logged-in admin", r.data?.username === "Saleh", JSON.stringify(r.data));
 r = await fetch(BASE + `${A}/categories`, { method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: JSON.stringify({ name: "قسم", active: true }) });
 ok("mutating admin request without X-Requested-With is rejected (CSRF guard)", r.status === 403, r.status);
 r = await api("GET", "/api/health", undefined, { auth: false });
