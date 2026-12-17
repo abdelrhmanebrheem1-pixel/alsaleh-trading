@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link, useLocation } from "react-router-dom";
 import { api, qs } from "../lib/api";
 import { Currency } from "../components/shared";
 import { STATUS_LABEL, dateTime, money } from "../lib/format";
@@ -8,7 +8,10 @@ const FLOW = ["new", "confirmed", "preparing", "out_for_delivery", "completed"];
 
 export function OrderDone() {
   const [sp] = useSearchParams();
+  const location = useLocation();
   const n = sp.get("number") ?? "";
+  const wa = (location.state as { whatsapp?: string; message?: string } | null);
+  const whatsappUrl = wa?.whatsapp && wa?.message ? `https://wa.me/${wa.whatsapp}?text=${encodeURIComponent(wa.message)}` : "";
   return (
     <div className="wrap page"><div className="success card">
       <div className="tick"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 10 17.5 19 7" /></svg></div>
@@ -16,8 +19,9 @@ export function OrderDone() {
       <p>سنراجع الطلب ونتواصل معك لتأكيد موعد التوصيل.</p>
       <div className="onum">{n}</div>
       <p className="hint">احتفظ برقم الطلب لتتبعه مع رقم هاتفك.</p>
+      {whatsappUrl && <a className="btn btn-gold" href={whatsappUrl} target="_blank" rel="noopener noreferrer" style={{ marginTop: 12 }}>إرسال تفاصيل الطلب على واتساب المتجر</a>}
       <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 18, flexWrap: "wrap" }}>
-        <Link className="btn btn-gold" to="/track">تتبع الطلب</Link><Link className="btn btn-outline" to="/products">متابعة التسوق</Link>
+        <Link className="btn btn-outline" to="/track">تتبع الطلب</Link><Link className="btn btn-outline" to="/products">متابعة التسوق</Link>
       </div>
     </div></div>
   );
