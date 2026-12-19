@@ -1,13 +1,49 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { useToast } from '../lib/store';
-import { ImageField, Field, Check, confirmDelete } from './common';
-type Banner={id:number;kind:'hero'|'promo';title:string;title_accent:string;subtitle:string;button_text:string;button_link:string;image_url:string|null;mobile_image_url:string|null;sort_order:number;published:number};
-const blank=():Omit<Banner,'id'>=>({kind:'hero',title:'',title_accent:'',subtitle:'',button_text:'تصفح المنتجات',button_link:'/products',image_url:null,mobile_image_url:null,sort_order:0,published:1});
-export default function DesignPage(){const [items,setItems]=useState<Banner[]>([]);const [form,setForm]=useState<any>(null);const [busy,setBusy]=useState(false);const toast=useToast();const load=()=>api<{items:Banner[]}>('/api/admin/banners').then(x=>setItems(x.items));useEffect(()=>{load().catch(e=>toast(e.message));},[]);
-const save=async(e:React.FormEvent)=>{e.preventDefault();setBusy(true);try{const d={...form,sort_order:Number(form.sort_order)||0,published:form.published?1:0};if(form.id)await api(`/api/admin/banners/${form.id}`,{method:'PUT',body:d});else await api('/api/admin/banners',{method:'POST',body:d});setForm(null);await load();toast('تم حفظ البنر بنجاح');}catch(e:any){toast(e.message)}finally{setBusy(false)}};
-const clearOldHero=async()=>{if(!confirm('سيتم حذف كل بنرات الواجهة الرئيسية القديمة نهائياً. هل تريد المتابعة؟'))return;try{await api('/api/admin/banners/hero',{method:'DELETE'});await load();setForm(null);toast('تم حذف بنرات الواجهة القديمة')}catch(e:any){toast(e.message)}};
-const del=async(b:Banner)=>{if(!confirmDelete('هذا البنر'))return;try{await api(`/api/admin/banners/${b.id}`,{method:'DELETE'});await load();toast('تم الحذف')}catch(e:any){toast(e.message)}};
-return <><div className="page-head"><div><h2>إدارة تصميم الموقع والبنرات</h2><p className="hint">تحكم في صور الواجهة الرئيسية والبنرات الترويجية دون تعديل الكود.</p></div><div className="row-actions"><button className="btn btn-outline" onClick={clearOldHero}>حذف بنرات الواجهة القديمة</button><button className="btn btn-gold" onClick={()=>setForm(blank())}>إضافة بنر</button></div></div>
-{form&&<form className="panel form-grid" onSubmit={save}><h3>{form.id?'تعديل البنر':'بنر جديد'}</h3><Field label="نوع البنر"><select className="inp" value={form.kind} onChange={e=>setForm({...form,kind:e.target.value})}><option value="hero">واجهة رئيسية</option><option value="promo">ترويجي</option></select></Field><Field label="العنوان"><input className="inp" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></Field><Field label="الكلمة المميزة"><input className="inp" value={form.title_accent||''} onChange={e=>setForm({...form,title_accent:e.target.value})}/></Field><Field label="الوصف"><textarea className="inp" rows={3} value={form.subtitle||''} onChange={e=>setForm({...form,subtitle:e.target.value})}/></Field><Field label="نص الزر"><input className="inp" value={form.button_text||''} onChange={e=>setForm({...form,button_text:e.target.value})}/></Field><Field label="رابط الزر"><input className="inp" dir="ltr" value={form.button_link||''} onChange={e=>setForm({...form,button_link:e.target.value})}/></Field><ImageField label="صورة البنر الرئيسية" value={form.image_url} onChange={v=>setForm({...form,image_url:v})}/><ImageField label="صورة الموبايل (اختياري)" value={form.mobile_image_url} onChange={v=>setForm({...form,mobile_image_url:v})}/><Field label="ترتيب العرض"><input className="inp" type="number" value={form.sort_order||0} onChange={e=>setForm({...form,sort_order:e.target.value})}/></Field><Check label="نشر البنر" checked={!!form.published} onChange={v=>setForm({...form,published:v?1:0})}/><div className="row-actions"><button className="btn btn-gold" disabled={busy}>{busy?'جارٍ الحفظ...':'حفظ'}</button><button type="button" className="btn btn-outline" onClick={()=>setForm(null)}>إلغاء</button></div></form>}
-<div className="mgrid">{items.map(b=><div className="panel" key={b.id}><div className="page-head"><div><b>{b.kind==='hero'?'واجهة رئيسية':'بنر ترويجي'} — {b.title||'بدون عنوان'}</b><div className="hint">{b.published?'منشور':'مخفي'} · ترتيب {b.sort_order}</div></div><div className="row-actions"><button className="btn btn-outline btn-sm" onClick={()=>setForm({...b,published:!!b.published})}>تعديل</button><button className="btn btn-danger btn-sm" onClick={()=>del(b)}>حذف</button></div></div>{b.image_url&&<img src={b.image_url} alt={b.title} style={{width:'100%',maxHeight:220,objectFit:'cover',borderRadius:12}}/>}</div>)}{!items.length&&<div className="panel">لا توجد بنرات حتى الآن. أضف صورة الواجهة الرئيسية من هنا.</div>}</div></>}
+import { ImageField, Check } from './common';
+
+type Banner = { id:number; kind:'hero'|'promo'; title:string; image_url:string|null; mobile_image_url:string|null; published:number; sort_order:number };
+export default function DesignPage(){
+  const [banner,setBanner]=useState<Banner|null>(null);
+  const [image,setImage]=useState<string|null>(null);
+  const [mobileImage,setMobileImage]=useState<string|null>(null);
+  const [published,setPublished]=useState(true);
+  const [busy,setBusy]=useState(false);
+  const toast=useToast();
+  const load=()=>api<{items:Banner[]}>('/api/admin/banners').then(({items})=>{
+    const current=items.find(x=>x.kind==='hero');
+    setBanner(current||null);setImage(current?.image_url||null);setMobileImage(current?.mobile_image_url||null);setPublished(current?!!current.published:true);
+  });
+  useEffect(()=>{load().catch(e=>toast(e.message));},[]);
+  const save=async(e:React.FormEvent)=>{
+    e.preventDefault();
+    if(!image){toast('ارفع صورة الواجهة أولاً');return;}
+    setBusy(true);
+    try{
+      const payload={kind:'hero',title:'الفنار — شركة توزيع شيبسي',title_accent:'',subtitle:'',button_text:'',button_link:'',image_url:image,mobile_image_url:mobileImage,sort_order:0,published:published?1:0};
+      if(banner?.id) await api('/api/admin/banners/'+banner.id,{method:'PUT',body:payload});
+      else await api('/api/admin/banners',{method:'POST',body:payload});
+      await load();toast('تم حفظ صورة الواجهة بنجاح');
+    }catch(e:any){toast(e.message)}finally{setBusy(false)}
+  };
+  const clear=async()=>{
+    if(!confirm('سيتم حذف صورة الواجهة الحالية نهائياً. هل تريد المتابعة؟'))return;
+    try{await api('/api/admin/banners/hero',{method:'DELETE'});setBanner(null);setImage(null);setMobileImage(null);setPublished(true);toast('تم حذف صورة الواجهة');}
+    catch(e:any){toast(e.message)}
+  };
+  return <div className="mgrid">
+    <div className="page-head"><div><h2>صورة الواجهة الرئيسية</h2><p className="hint">ارفع الصورة التي تظهر وحدها في الصفحة الرئيسية. تقدر تغيّرها أو تحذفها في أي وقت.</p></div></div>
+    <form className="panel form-grid" onSubmit={save}>
+      <h3>إدارة صورة الصفحة الرئيسية</h3>
+      <ImageField label="صورة الواجهة الرئيسية" value={image} onChange={setImage}/>
+      <ImageField label="صورة مخصصة للموبايل (اختياري)" value={mobileImage} onChange={setMobileImage}/>
+      <Check label="إظهار الصورة على الموقع" checked={published} onChange={setPublished}/>
+      {image&&<div><p className="hint">معاينة الصورة الحالية</p><img src={image} alt="معاينة الواجهة" style={{display:'block',width:'100%',maxHeight:360,objectFit:'contain',borderRadius:12,background:'#f4f4f4'}}/></div>}
+      <div className="row-actions">
+        <button className="btn btn-gold" disabled={busy}>{busy?'جارٍ الحفظ...':'حفظ صورة الواجهة'}</button>
+        <button type="button" className="btn btn-outline" onClick={clear}>حذف الصورة الحالية</button>
+      </div>
+    </form>
+  </div>;
+}
