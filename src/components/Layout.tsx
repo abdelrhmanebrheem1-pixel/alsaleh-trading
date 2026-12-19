@@ -17,8 +17,8 @@ export default function Layout() {
   return (
     <>
       <div className="topbar"><div className="wrap">
-        <span>{s!.phone ? <a href={`tel:${s!.phone}`}><span className="num">{s!.phone}</span></a> : s!.opening_hours}</span>
-        <Link to="/track">تتبع طلبك</Link>
+        <span>{s!.phone ? <a href={`tel:${s!.phone}`}><span className="num">{s!.phone}</span></a> : "الفنار — شركة توزيع شيبسي"}</span>
+        <Link to="/track">متابعة طلب التوريد</Link>
       </div></div>
       <header className="hdr">
         <div className="wrap hdr-main">
@@ -27,19 +27,19 @@ export default function Layout() {
             <span><span className="brand-ar">{s!.store_name_ar}</span><br /><span className="brand-en">{s!.store_name_en}</span></span>
           </Link>
           <div className="hdr-icons">
-            <Link to="/track" className="icon-btn" aria-label="تتبع الطلب"><Icon name="box" /></Link>
-            <Link to="/cart" className="icon-btn" aria-label="سلة المشتريات"><Icon name="cart" />{cart.count > 0 && <span className="cart-count num">{cart.count}</span>}</Link>
+            <Link to="/track" className="icon-btn" aria-label="متابعة الطلب"><Icon name="box" /></Link>
+            <Link to="/cart" className="icon-btn" aria-label="سلة التوريد"><Icon name="cart" />{cart.count > 0 && <span className="cart-count num">{cart.count}</span>}</Link>
           </div>
           <form className="search" onSubmit={submit} role="search">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث في كتالوج المنتجات..." aria-label="ابحث عن منتج" />
             <button aria-label="بحث"><Icon name="search" size={20} /></button>
           </form>
         </div>
         <nav className="nav" aria-label="القائمة الرئيسية"><div className="wrap">
-          <NavLink to="/products" end className={({ isActive }) => (isActive && !loc.search.includes("offers") ? "active" : "")}>كل المنتجات</NavLink>
-          <NavLink to="/products?offers=1" className={() => (loc.search.includes("offers=1") ? "active" : "")}>العروض</NavLink>
-          <NavLink to="/cart">سلة المشتريات</NavLink>
-          <NavLink to="/track">تتبع الطلب</NavLink>
+          <NavLink to="/" end>الرئيسية</NavLink>
+          <NavLink to="/products" end className={({ isActive }) => (isActive && !loc.search.includes("offers") ? "active" : "")}>كتالوج المنتجات</NavLink>
+          <NavLink to="/cart">سلة التوريد</NavLink>
+          <NavLink to="/track">متابعة الطلب</NavLink>
         </div></nav>
       </header>
       <main><Outlet /></main>
@@ -50,21 +50,20 @@ export default function Layout() {
             {social.length > 0 && <div className="social">{social.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" aria-label={n}><Icon name={n} size={18} /></a>)}</div>}
           </div>
           <div><h4>روابط سريعة</h4><ul>
-            <li><Link to="/">الرئيسية</Link></li><li><Link to="/products">كل المنتجات</Link></li><li><Link to="/products?offers=1">العروض</Link></li>
-            <li><Link to="/cart">سلة المشتريات</Link></li><li><Link to="/track">تتبع الطلب</Link></li>
+            <li><Link to="/">الرئيسية</Link></li><li><Link to="/products">كتالوج المنتجات</Link></li><li><Link to="/cart">سلة التوريد</Link></li><li><Link to="/track">متابعة الطلب</Link></li>
           </ul></div>
-          <div><h4>تواصل معنا</h4><ul>
+          <div><h4>تواصل مع الفنار</h4><ul>
             {s!.phone && <li><a href={`tel:${s!.phone}`}><span className="num">{s!.phone}</span></a></li>}
-            {s!.whatsapp && <li><a href={waLink(s!.whatsapp)} target="_blank" rel="noopener noreferrer">واتساب</a></li>}
+            {s!.whatsapp && <li><a href={waLink(s!.whatsapp)} target="_blank" rel="noopener noreferrer">واتساب المبيعات</a></li>}
             {s!.address && <li><span>{s!.address}</span></li>}
             {s!.opening_hours && <li><span>{s!.opening_hours}</span></li>}
-            {!s!.phone && !s!.whatsapp && !s!.address && <li><span>بيانات التواصل تظهر هنا بعد إضافتها من لوحة التحكم.</span></li>}
+            {!s!.phone && !s!.whatsapp && !s!.address && <li><span>بيانات التواصل ستظهر هنا بعد إضافتها من لوحة التحكم.</span></li>}
           </ul></div>
         </div>
         <hr />
-        <div className="copy"><p>© {new Date().getFullYear()} {s!.store_name_ar}</p><p>{s!.footer_note}</p></div>
+        <div className="copy"><p>© {new Date().getFullYear()} {s!.store_name_ar} — شركة توزيع شيبسي</p><p>{s!.footer_note}</p></div>
       </div></footer>
-      {s!.whatsapp && <a className="wa-fab" href={waLink(s!.whatsapp, `مرحباً ${s!.store_name_ar}`)} target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب"><Icon name="wa" size={26} /></a>}
+      {s!.whatsapp && <a className="wa-fab" href={waLink(s!.whatsapp, "مرحباً، أريد التواصل مع شركة الفنار.")} target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب"><Icon name="wa" size={26} /></a>}
     </>
   );
 }

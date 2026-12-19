@@ -14,7 +14,7 @@ export function Currency() { const { config } = useConfig(); return <small>{conf
 export function Logo({ size = 48 }: { size?: number }) {
   const { config } = useConfig();
   const s = config?.settings;
-  const letter = (s?.store_name_ar || "ص").trim().charAt(0) || "ص";
+  const letter = (s?.store_name_ar || "ف").includes("الفنار") ? "ف" : (s?.store_name_ar || "ف").trim().charAt(0) || "ف";
   return (
     <span className="logo-box" style={{ width: size, height: size, fontSize: size * 0.5 }}>
       {s?.logo_url ? <img src={s.logo_url} alt={s.store_name_ar} /> : letter}
@@ -59,41 +59,5 @@ export function Pager({ page, pages, onChange }: { page: number; pages: number; 
   if (pages <= 1) return null;
   const nums: (number | "…")[] = [];
   for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== "…") nums.push("…");
-  return (
-    <nav className="pager" aria-label="التنقل بين الصفحات">
-      <button disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="السابق"><Icon name="chev" size={16} /></button>
-      {nums.map((n, i) => n === "…" ? <span key={i}>…</span> : <button key={n} className={n === page ? "on" : ""} onClick={() => onChange(n)}>{n}</button>)}
-      <button disabled={page >= pages} onClick={() => onChange(page + 1)} aria-label="التالي" style={{ transform: "scaleX(-1)" }}><Icon name="chev" size={16} /></button>
-    </nav>
-  );
-}
-
-export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", k);
-    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
-    ref.current?.focus();
-    return () => { document.removeEventListener("keydown", k); document.body.style.overflow = prev; };
-  }, [onClose]);
-  return (
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref} style={wide ? { maxWidth: 940 } : undefined}>
-        <div className="modal-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="إغلاق"><Icon name="close" /></button></div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export function QtyInput({ value, max, onChange }: { value: number; max?: number; onChange: (n: number) => void }) {
-  const clamp = (n: number) => Math.max(0.01, Math.min(max ?? 9999, Number.isFinite(n) ? n : 1));
-  return (
-    <div className="qty">
-      <button type="button" onClick={() => onChange(clamp(value + 1))} disabled={max !== undefined && value >= max} aria-label="زيادة"><Icon name="plus" size={16} /></button>
-      <input type="number" min="0.01" max={max} step="any" inputMode="decimal" value={value} aria-label="الكمية" onChange={(e) => onChange(clamp(Number.parseFloat(e.target.value)))} />
-      <button type="button" onClick={() => onChange(clamp(value - 1))} disabled={value <= 0.01} aria-label="إنقاص"><Icon name="minus" size={16} /></button>
-    </div>
-  );
+  return <div className="pager">{nums.map((n, i) => <button key={i} className={n === page ? "on" : ""} disabled={n === "…"} onClick={() => typeof n === "number" && onChange(n)}>{n}</button>)}</div>;
 }

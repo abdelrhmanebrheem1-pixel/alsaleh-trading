@@ -15,10 +15,10 @@ import { LogoPage, StoreSettings, ContactSettings, DeliverySettings } from "./Se
 import AdminsPage from "./Admins";
 
 const NAV: [string, string, string][] = [
-  ["/admin", "الرئيسية والإحصائيات", "chart"], ["/admin/orders", "الطلبات", "list"], ["/admin/products", "المنتجات", "box"], ["/admin/categories", "الأقسام", "grid"],
+  ["/admin", "الرئيسية والإحصائيات", "chart"], ["/admin/orders", "طلبات التوريد", "list"], ["/admin/products", "المنتجات", "box"], ["/admin/categories", "تصنيفات المنتجات", "grid"],
   ["-", "", ""],
-  ["/admin/offers", "العروض والخصومات", "tag"], ["/admin/customers", "العملاء", "users"], ["/admin/design", "البنرات وصور الموقع", "image"], ["/admin/logo", "إدارة الشعار", "spark"],
-  ["/admin/store", "إعدادات المتجر", "settings"], ["/admin/contact", "إعدادات التواصل", "phone"], ["/admin/delivery", "إعدادات التوصيل", "truck"], ["/admin/admins", "إدارة المديرين", "shield"]
+  ["/admin/offers", "العروض والخصومات", "tag"], ["/admin/customers", "العملاء", "users"], ["/admin/design", "البنرات وصور الموقع", "image"], ["/admin/logo", "هوية وشعار الفنار", "spark"],
+  ["/admin/store", "بيانات الشركة", "settings"], ["/admin/contact", "بيانات التواصل", "phone"], ["/admin/delivery", "إعدادات التوريد", "truck"], ["/admin/admins", "إدارة المديرين", "shield"]
 ];
 
 function Login({ onDone }: { onDone: () => void }) {
@@ -34,7 +34,7 @@ function Login({ onDone }: { onDone: () => void }) {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
-        <Logo size={60} /><h1>لوحة تحكم {config?.settings.store_name_ar ?? "الصالح للتجارة"}</h1><div className="sub">{config?.settings.store_name_en}</div>
+        <Logo size={60} /><h1>لوحة تحكم {config?.settings.store_name_ar ?? "الفنار"}</h1><div className="sub">{config?.settings.store_name_en ?? "AL FANAR DISTRIBUTION"}</div>
         {err && <div className="err" role="alert">{err}</div>}
         <div className="field"><label htmlFor="u">اسم المستخدم</label><input id="u" dir="ltr" style={{ textAlign: "end" }} required autoComplete="username" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></div>
         <div className="field"><label htmlFor="pw">كلمة المرور</label><input id="pw" type="password" dir="ltr" style={{ textAlign: "end" }} required autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
@@ -62,11 +62,11 @@ export default function AdminApp() {
           {NAV.map(([to, label, icon], i) => to === "-" ? <div className="sep" key={i} /> : <NavLink key={to} to={to} end={to === "/admin"}><Icon name={icon} size={19} />{label}</NavLink>)}
         </nav>
         <div className="adm-foot"><div style={{ marginBottom: 8 }}>{me.username}</div>
-          <NavLink to="/" target="_blank" style={{ display: "block", marginBottom: 8 }}>عرض المتجر</NavLink>
+          <NavLink to="/" target="_blank" style={{ display: "block", marginBottom: 8 }}>عرض موقع الفنار</NavLink>
           <button className="btn btn-outline btn-sm" onClick={logout}><Icon name="logout" size={16} /> تسجيل الخروج</button></div>
       </aside>
       <div className="adm-main">
-        <div className="adm-top no-print"><button className="icon-btn adm-menu" onClick={() => setOpen(true)} aria-label="القائمة"><Icon name="menu" /></button><h1>لوحة تحكم {s?.store_name_ar}</h1></div>
+        <div className="adm-top no-print"><button className="icon-btn adm-menu" onClick={() => setOpen(true)} aria-label="القائمة"><Icon name="menu" /></button><h1>لوحة تحكم الفنار</h1></div>
         <div className="adm-body">
           <Routes>
             <Route index element={<Dashboard />} /><Route path="orders" element={<OrdersPage />} /><Route path="orders/:id/print" element={<PrintInvoice />} />
