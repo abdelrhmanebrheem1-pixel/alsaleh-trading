@@ -13,7 +13,7 @@ export default function DesignPage(){
   const toast=useToast();
   const load=()=>api<{items:Banner[]}>('/api/admin/banners').then(({items})=>{
     const current=items.find(x=>x.kind==='hero');
-    setBanner(current||null);setImage(current?.image_url||null);setMobileImage(current?.mobile_image_url||null);setPublished(current?!!current.published:true);
+    setBanner(current||null);setImage(current?.image_url||current?.mobile_image_url||null);setMobileImage(current?.image_url?current?.mobile_image_url||null:null);setPublished(current?!!current.published:true);
   });
   useEffect(()=>{load().catch(e=>toast(e.message));},[]);
   const save=async(e:React.FormEvent)=>{
