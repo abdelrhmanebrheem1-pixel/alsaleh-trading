@@ -353,3 +353,27 @@ h1, h2, h3, h4, p { margin: 0; }
 .fanar-cta p { color:#FFE8E8; margin-top:5px; font-size:14px; }
 .fanar-about { padding-block:45px; }
 @media(min-width:760px) { .fanar-hero-inner { grid-template-columns:1.05fr .95fr; } .fanar-visual { display:flex; } .fanar-intro-grid { grid-template-columns:1fr 1.15fr; gap:50px; } .fanar-service-grid { grid-template-columns:repeat(3,1fr); gap:18px; } .fanar-service { padding:28px; } }
+
+
+/* Admin form reliability on touch devices */
+.adm input:not([type="checkbox"]):not([type="file"]),
+.adm textarea,
+.adm select,
+.overlay input:not([type="checkbox"]):not([type="file"]),
+.overlay textarea,
+.overlay select {
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 1;
+}
+.adm .field, .adm .panel, .adm .form-grid, .overlay .modal { min-width: 0; }
+.adm input:focus, .adm textarea:focus, .adm select:focus,
+.overlay input:focus, .overlay textarea:focus, .overlay select:focus {
+  outline: 2px solid var(--gold-2) !important;
+  outline-offset: 1px;
+  background: #fff !important;
+}
+.adm button, .overlay button { touch-action: manipulation; }
